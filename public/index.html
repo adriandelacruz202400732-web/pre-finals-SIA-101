@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hotel Booking System</title>
+  </head>
+
+  <body>
+    <h1>🏨 Hotel Booking System</h1>
+
+    <button onclick="loadRooms()">Load Rooms</button>
+
+    <ul id="list"></ul>
+
+    <h2>Book a Room</h2>
+
+    <input type="number" id="roomId" placeholder="Room ID" />
+    <input type="text" id="guestName" placeholder="Guest Name" />
+    <input type="date" id="date" />
+    <button onclick="bookRoom()">Book Room</button>
+
+    <h2>Add Room (Admin)</h2>
+
+    <input type="text" id="type" placeholder="Room Type (Single, Suite...)" />
+    <input type="number" id="price" placeholder="Price" />
+    <button onclick="addRoom()">Add Room</button>
+
+    <script>
+      const API = '/api/rooms';
+      const BOOKING_API = '/api/bookings';
+
+      /* =========================
+         LOAD ROOMS
+      ========================= */
+      async function loadRooms() {
+        const res = await fetch(API);
+        const data = await res.json();
+
+        const list = document.getElementById('list');
+        list.innerHTML = '';
+
+        data.forEach((room) => {
+          const li = document.createElement('li');
+
+          li.innerHTML = `
+            <span>
+              ROOM ID: ${room.id} |
+              TYPE: ${room.type} |
+              PRICE: ₱${room.price} |
+              AVAILABLE: ${room.available ? 'YES' : 'NO'}
+            </span>
+
+            <span>
+              <button onclick="deleteRoom(${room.id})">Delete</button>
+            </span>
+          `;
+
+          list.appendChild(li);
+        });
+      }
+
+      /* =========================
+         ADD ROOM
+      ========================= */
+      async function addRoom() {
+        const type = document.getElementById('type').value;
+        const price = document.getElementById('price').value;
+
+        await fetch(API, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ type, price }),
+        });
+
+        loadRooms();
+      }
+
+      /* =========================
+         DELETE ROOM
+      ========================= */
+      async function deleteRoom(id) {
+        await fetch(`${API}/${id}`, {
+          method: 'DELETE',
+        });
+
+        loadRooms();
+      }
+
+      async function bookRoom() {
+        const roomId = document.getElementById('roomId').value;
+        const guestName = document.getElementById('guestName').value;
+        const date = document.getElementById('date').value;
+
+        await fetch(BOOKING_API, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ roomId, guestName, date }),
+        });
+
+        alert('Room booked successfully!');
+        loadRooms();
+      }
+    </script>
+  </body>
+</html>
